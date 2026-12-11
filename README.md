@@ -37,13 +37,13 @@ copy in game, so you never leave Minecraft. One throw already gives a ranked gue
 
 The logo in the top-left corner manages the window:
 
-- **Tap once**: minimize to the plain logo, instantly.
+- **Tap once**: minimize to the plain logo.
 - **Tap three times quickly** (the minimized icon counts the same taps): close the floating window.
 - **Hold**: open the app screen.
 - **Drag** the logo, or empty header space: move the window.
 
 Header chips (tap to toggle): **1.18+ / 1.16**, **Normal / Ranked**, **Random / Village**. Ranked always uses the
-village grid, so that chip is dimmed and locked while Ranked is on.
+village grid, so that chip is locked while Ranked is on.
 
 **Eye button** (top right): focus. Tap it, then tap the coordinates of the guess you are walking to. Tap it twice
 quickly to focus the top guess at once. The window shrinks to a bar: [exit] [starter coordinates] [nether
@@ -86,7 +86,7 @@ two buzzes when it was not a coordinate, a repeat of the last one, empty, or blo
    tightens the guess. With one throw you get a direction and a ranked list of places along it.
 5. **Options.** *Ranked* keeps the stronghold within 1200 blocks of spawn. If nothing lines up inside the limit, the
    limit is ignored and a note says so. *Random* turns the village grid off: a stronghold can be anywhere, so the
-   app snaps the crossing of two or more throws to the nearest chunk.
+   app snaps the crossing of two or more throws to the nearest chunk border.
 
 ### Village grid numbers
 
@@ -107,7 +107,7 @@ and may be refined.
    project from the app's template and copy its plugin version and compileSdk into `build.gradle` and
    `app/build.gradle`.
 
-## Phone settings that matter (HiOS and similar)
+## Phone settings that matter
 
 - Lock the app in the recent apps screen and set its battery use to unrestricted, or the system may kill the floating window.
 - If Paste never captures, the system is probably not giving it focus; see Notes.
