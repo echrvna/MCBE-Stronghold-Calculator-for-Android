@@ -3,7 +3,7 @@
 Finds a Minecraft **Bedrock** stronghold from eye of ender throws. A floating window reads the coordinates you
 copy in game, so you never leave Minecraft. One throw already gives a ranked guess, and more throws sharpen it.
 
-<!-- Showcase video link goes here -->
+<!-- Showcase video link goes here --> https://youtu.be/loZmo5FT3Pc
 
 ## Screenshots
 
