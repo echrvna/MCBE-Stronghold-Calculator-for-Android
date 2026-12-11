@@ -264,9 +264,24 @@ public class BubbleService extends Service {
         return withAlpha(color, textAlpha);
     }
 
-    /** Fill for filled buttons and chips: the accent, kept readable when the window is very transparent. */
+    /** A background, button or bar fill. It fades out completely as the window opacity goes to 0. */
+    private int fill(int rgb, float base) {
+        return withAlpha(rgb, base * opacity);
+    }
+
+    /** Fill for filled buttons and the filled throw boxes: the accent at the window opacity. */
     private int solidAccent() {
-        return withAlpha(accent, Math.max(0.55f, opacity + 0.2f));
+        return fill(accent, 1f);
+    }
+
+    /** Text on a filled accent button: dark or light on the fill, or the accent itself once the fill is faint. */
+    private int solidText() {
+        return opacity >= 0.5f ? onAccent : accent;
+    }
+
+    /** Outline opacity: follows the window opacity but never drops below 10 percent, so the window stays visible. */
+    private float outline(float base) {
+        return Math.max(0.1f, base * (0.1f + 0.9f * opacity));
     }
 
     /** Real size of the screen right now (follows rotation; Minecraft is usually landscape). */
@@ -402,7 +417,7 @@ public class BubbleService extends Service {
     }
 
     private TextView button(String t, boolean filled) {
-        TextView v = label(t, 12, filled ? onAccent : text, true);
+        TextView v = label(t, 12, filled ? solidText() : text, true);
         v.setGravity(Gravity.CENTER);
         v.setPadding(dp(8), dp(8), dp(8), dp(8));
         GradientDrawable b = new GradientDrawable();
@@ -410,8 +425,8 @@ public class BubbleService extends Service {
         if (filled) {
             b.setColor(solidAccent());
         } else {
-            b.setColor(withAlpha(text, 0.08f));
-            b.setStroke(Math.max(1, dp(1)), withAlpha(accent, 0.5f));
+            b.setColor(fill(text, 0.08f));
+            b.setStroke(Math.max(1, dp(1)), withAlpha(accent, outline(0.5f)));
         }
         v.setBackground(b);
         return v;
@@ -430,7 +445,7 @@ public class BubbleService extends Service {
         v.setText(t);
         GradientDrawable b = new GradientDrawable();
         b.setCornerRadius(dp(10));
-        b.setColor(withAlpha(text, 0.10f));
+        b.setColor(fill(text, 0.10f));
         v.setBackground(b);
         v.setTextColor(active ? accent : text);
         v.setTypeface(active ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT);
@@ -447,7 +462,7 @@ public class BubbleService extends Service {
         GradientDrawable b = new GradientDrawable();
         b.setCornerRadius(dp(radiusDp));
         b.setColor(withAlpha(bg, opacity));
-        b.setStroke(Math.max(1, dp(1)), withAlpha(accent, Math.max(0.35f, opacity)));
+        b.setStroke(Math.max(1, dp(1)), withAlpha(accent, outline(1f)));
         return b;
     }
 
@@ -468,6 +483,7 @@ public class BubbleService extends Service {
         header.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(this);
         logo.setImageBitmap(logoBitmap);
+        logo.setAlpha(Math.max(0.1f, opacity));
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         header.addView(logo, new LinearLayout.LayoutParams(dp(34), dp(34)));
         LinearLayout options = new LinearLayout(this);
@@ -658,13 +674,13 @@ public class BubbleService extends Service {
             super.onDraw(canvas);
             if (share > 0) {
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(best ? withAlpha(accent, 0.28f) : withAlpha(text, 0.12f));
+                paint.setColor(best ? fill(accent, 0.28f) : fill(text, 0.12f));
                 canvas.drawRoundRect(0, 0, getWidth() * share, getHeight(), dp(6), dp(6), paint);
             }
             if (pick) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(Math.max(1, dp(1.5f)));
-                paint.setColor(withAlpha(accent, 0.95f));
+                paint.setColor(withAlpha(accent, Math.max(0.5f, outline(0.95f))));  // stays visible while picking
                 canvas.drawRoundRect(1, 1, getWidth() - 1, getHeight() - 1, dp(6), dp(6), paint);
             }
         }
@@ -690,7 +706,7 @@ public class BubbleService extends Service {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(1.5f, dp(2f)));
             paint.setStrokeCap(Paint.Cap.ROUND);
-            int eyeColor = withAlpha(accent, Math.max(0.35f, opacity + 0.25f));
+            int eyeColor = withAlpha(accent, Math.max(0.1f, opacity));
             paint.setColor(eyeColor);
             almond.reset();
             almond.moveTo(cx - rx, cy);
@@ -702,7 +718,7 @@ public class BubbleService extends Service {
             if (slashed) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(Math.max(2f, dp(2.6f)));
-                paint.setColor(bg); // a gap under the slash so it reads on the eye
+                paint.setColor(withAlpha(bg, opacity)); // a gap under the slash so it reads on the eye
                 canvas.drawLine(cx - rx * 0.7f, cy + ry * 1.5f + dp(1.5f), cx + rx * 0.7f + dp(1.5f), cy - ry * 1.5f, paint);
                 paint.setStrokeWidth(Math.max(1.5f, dp(2f)));
                 paint.setColor(eyeColor);
@@ -1116,10 +1132,10 @@ public class BubbleService extends Service {
             cb.setCornerRadius(dp(7));
             if (filled) {
                 cb.setColor(solidAccent());
-                chips[i].setTextColor(onAccent);
+                chips[i].setTextColor(solidText());
             } else {
-                cb.setColor(withAlpha(text, 0.06f));
-                cb.setStroke(Math.max(1, dp(1)), withAlpha(text, 0.25f));
+                cb.setColor(fill(text, 0.06f));
+                cb.setStroke(Math.max(1, dp(1)), withAlpha(text, outline(0.25f)));
                 chips[i].setTextColor(muted);
             }
             chips[i].setBackground(cb);

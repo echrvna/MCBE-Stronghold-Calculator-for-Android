@@ -511,7 +511,8 @@ function gridLayer(o,X,Y,k,cx,cz,W,H){
     for(let j=j0;j<=j1+1;j++) lines+=`M0 ${Y(j*step)}H${W}`;
     g+=`<path d="${lines}" stroke="var(--mute)" stroke-opacity=".28" stroke-width=".5" fill="none"/>`;
   }
-  g+=`<text x="${W-8}" y="${H-8}" text-anchor="end">grid: ${n===1?"1 chunk":n+" chunks"}${useGrid?" · shaded: villages, scattered":""}</text>`;
+  g+=`<text x="8" y="${H-8}">grid: ${n===1?"1 chunk":n+" chunks"}</text>`;
+  if(useGrid) g+=`<text x="${W-8}" y="${H-8}" text-anchor="end">shaded: villages, scattered</text>`;
   return g;
 }
 function plot(r,o){
@@ -522,7 +523,9 @@ function plot(r,o){
   const k=Math.min((W-2*m)/w,(H-2*m)/h),cx=(Math.max(...xs)+Math.min(...xs))/2,cz=(Math.max(...zs)+Math.min(...zs))/2;
   const X=x=>(W/2+(x-cx)*k).toFixed(1),Y=z=>(H/2+(z-cz)*k).toFixed(1);
   let g=gridLayer(o,X,Y,k,cx,cz,W,H);
-  g+=`<text x="8" y="14">N at top</text>`;
+  g+=`<text x="8" y="14">N at top</text>`
+    +`<text x="${W/2}" y="14" text-anchor="middle">z−</text><text x="${W/2}" y="${H-8}" text-anchor="middle">z+</text>`
+    +`<text x="8" y="${H/2+4}">x−</text><text x="${W-8}" y="${H/2+4}" text-anchor="end">x+</text>`;
   r.lines.forEach(t=>{
     const reach=Math.max(...spots.map(p=>Math.hypot(p[0]-t.x,p[1]-t.z)))*1.1;
     g+=`<line x1="${X(t.x)}" y1="${Y(t.z)}" x2="${X(t.x+t.dx*reach)}" y2="${Y(t.z+t.dz*reach)}" stroke="var(--c${t.i})" stroke-width="1.5"/>`;

@@ -1,7 +1,102 @@
-# Stronghold Calculator (Android, Java)
+# Stronghold Calculator
 
-Finds a Bedrock stronghold from eye of ender throws, with a floating window that reads the
-coordinates you copy in Minecraft. One throw already gives a guess; more throws sharpen it.
+Finds a Minecraft **Bedrock** stronghold from eye of ender throws. A floating window reads the coordinates you
+copy in game, so you never leave Minecraft. One throw already gives a ranked guess, and more throws sharpen it.
+
+<!-- Showcase video link goes here -->
+
+## Screenshots
+
+<img src="docs/screenshots/in-app-graph.jpg" alt="In-app measurement graph" width="360">
+
+*In-app measurement graph*
+
+<img src="docs/screenshots/floating-window.png" alt="Floating window support" width="560">
+
+*Floating window support*
+
+<img src="docs/screenshots/focus-bar.png" alt="Focus bar in game" width="640">
+
+*Note: in realistic cases, you will likely get coordinates of a random spot near the stronghold village instead of the actual starter staircase*
+
+## How to use
+
+1. In Minecraft settings, open the "Creator" tab and turn on "Enable Copy Coordinate". Always copy with
+   "My Position" (the one with decimals), as it gives much better results than "Block Position".
+2. Open the app once and allow "Display over other apps". From then on, opening the app starts the floating window
+   and returns to the game. Open the app again while the window is running, or hold the logo in the window, to see
+   the app screen.
+3. The app logo appears over the game. Drag it anywhere, tap it to open the window.
+4. Switch to Minecraft. For each point, copy the coordinate, then tap **Paste** in the window.
+   A is where you threw, B is under the hovering eye. That alone gives a guess.
+   For a sharper answer, throw again from a spot at least 100 blocks to the side (C and D), then optionally E and F.
+5. The window lists the top 5 guesses with stairs, chance, distance and Nether coordinates. The six small boxes show
+   which throws are filled in.
+
+### Floating window
+
+The logo in the top-left corner manages the window:
+
+- **Tap once**: minimize to the plain logo, instantly.
+- **Tap three times quickly** (the minimized icon counts the same taps): close the floating window.
+- **Hold**: open the app screen.
+- **Drag** the logo, or empty header space: move the window.
+
+Header chips (tap to toggle): **1.18+ / 1.16**, **Normal / Ranked**, **Random / Village**. Ranked always uses the
+village grid, so that chip is dimmed and locked while Ranked is on.
+
+**Eye button** (top right): focus. Tap it, then tap the coordinates of the guess you are walking to. Tap it twice
+quickly to focus the top guess at once. The window shrinks to a bar: [exit] [starter coordinates] [nether
+coordinates]. It follows that guess as you add throws. Only the exit button drags the bar, and tapping it brings the
+full window back.
+
+Undo removes the last coordinate, Reset clears all six. Paste turns green with one buzz when captured, and red with
+two buzzes when it was not a coordinate, a repeat of the last one, empty, or blocked.
+
+## Settings (in the app)
+
+- **1.18+ / 1.16**: which village grid is used.
+- **Ranked**: the stronghold is kept within 1200 blocks of spawn (optional spawn field; blank means near 0, 0 with
+  300 blocks of slack). Turns the village grid on.
+- **Village grid**: on by default. Off (Random) means a stronghold can be anywhere, which is plain triangulation like
+  the first version of this app.
+- **Floating window**: window opacity, text opacity, window size, minimized icon size and opacity (sliders), background
+  and accent colour (swatches, a colour picker, or a hex code), and **Show tips** (hints in the window; warnings
+  always show). Changes apply to the open window.
+- Window opacity fades every fill (background, buttons, bars). Outlines fade with it but stay at 10 percent at least,
+  so the window can still be found at 0 percent. Text opacity only changes the table text.
+- The app and the floating window ask for the display's highest refresh rate.
+
+## How the calculation works
+
+1. **Throw to line.** Each throw is two points: where you threw (A) and where you stood under the hovering eye (B).
+   They give a direction. The eye aims at a chunk corner, and the starter staircase sits at `chunk x 16 + 4`.
+   Coordinates with decimals give much better lines than whole numbers.
+2. **Where a stronghold can be.** The app scores every chunk near the line, using two kinds of strongholds:
+   - *Village strongholds*: near spawn, each stronghold is placed on a village start. Villages sit on a grid of
+     cells, and a cell holds one village with about a 27% chance, starting somewhere in the first part of the cell.
+     How likely each cell is comes from simulating the placement rule (tables in `VillageGrid.java` and `index.html`).
+   - *Scattered strongholds*: the world is cut into 200 x 200 chunk squares. Each has a 25% chance of one stronghold,
+     placed in chunks 50 to 149 of the square.
+3. **Score and rank.** A chunk's score is how likely a stronghold is there, times how likely it is that no nearer
+   stronghold would have attracted the eye (it always points at the nearest one), times how well it lines up with
+   your throws. Chunks are grouped by village cell or scattered square, and the top five groups are shown with their
+   chance.
+4. **More throws.** Two or more crossing throws pick the most likely chunk in each group instead of its average, which
+   tightens the guess. With one throw you get a direction and a ranked list of places along it.
+5. **Options.** *Ranked* keeps the stronghold within 1200 blocks of spawn. If nothing lines up inside the limit, the
+   limit is ignored and a note says so. *Random* turns the village grid off: a stronghold can be anywhere, so the
+   app snaps the crossing of two or more throws to the nearest chunk.
+
+### Village grid numbers
+
+| Version | Cell size | Villages can start in | No-village gap | Credit |
+|---|---|---|---|---|
+| 1.16 | 27 chunks (432 blocks) | first 17 chunks (272 blocks) | 160 blocks | Ma Ehy's MCPE Stronghold Calculator |
+| 1.18.30+ | 34 chunks (544 blocks) | first 25 chunks (400 blocks) | 144 blocks | BowlerGuy's village grid explanation |
+
+Bedrock's generation is not officially documented, so these numbers and the placement rule come from the community
+and may be refined.
 
 ## Build and run in Code on the Go
 
@@ -12,49 +107,6 @@ coordinates you copy in Minecraft. One throw already gives a guess; more throws 
    project from the app's template and copy its plugin version and compileSdk into `build.gradle` and
    `app/build.gradle`.
 
-## Use
-
-1. In Minecraft: Settings, Creator tab, turn on copy coordinates and choose **precise**.
-2. Open the app once and allow "Display over other apps" (tap **Start bubble** if it asks). From then on, opening the
-   app starts the floating window and goes straight back to the game screen. Open the app again while the window is
-   running, or hold the logo in the window, to see the app screen.
-3. The app logo appears over the game. Drag it anywhere. Tap it to open the window.
-4. Switch to Minecraft. For each point: copy the coordinate, then tap **Paste** in the window.
-   Order: A where you threw, B under the hovering eye. That alone gives a guess.
-   For a sharper answer throw again from a spot at least 100 blocks to the side (C and D), then optionally E and F.
-5. The window lists the top 5 guesses: staircase, chance, distance and Nether coordinates. The six small boxes show
-   which throws are filled in.
-
-Window (the logo in its top-left corner manages everything):
-
-- **Tap the logo once**: minimize to the plain logo, instantly.
-- **Tap three times quickly** (the minimized icon counts the same taps): close the floating window.
-- **Hold it**: open the app screen.
-- **Drag the logo** (or empty header space): move the window.
-- **Header chips** (tap to toggle): **1.18+ / 1.16**, **Normal / Ranked**, **Random / Village**. Ranked always uses the
-  village grid, so that chip is dimmed and locked while Ranked is on.
-- **Eye button** (top right): focus. Tap it, then tap the coordinates of the guess you are walking to. Tap it twice
-  quickly to focus the top guess at once. The window
-  shrinks to a bar: [exit] [starter coordinates] [nether coordinates]. It follows that guess as you add throws.
-  Only the exit button drags the bar; tapping it brings the full window back.
-- Undo removes the last coordinate, Reset clears all six. Paste turns green with one buzz when captured, red with two
-  buzzes when it was not a coordinate, a repeat of the last one, empty, or blocked.
-
-## Settings (in the app)
-
-- **1.18+ / 1.16**: which village grid is used (34 chunks from 1.18.30, 27 chunks before).
-- **Ranked**: the stronghold is kept within 1200 blocks of spawn (optional spawn field; blank means near 0, 0 with
-  300 blocks of slack). Turns the village grid on.
-- **Village grid**: on by default. Off (Random) means a stronghold can be anywhere, which is plain triangulation like
-  the first version of this app: with two or more throws the crossing is snapped to the nearest chunk. One throw
-  then only gives a rough, wide guess.
-- **Floating window**: window opacity and text opacity (0 to 100, text only changes the table), window size and
-  minimized icon size (10 to 300), minimized icon opacity (0 to 100), background and accent colour (swatches, the
-  rainbow circle for a colour picker, or a hex code), and **Show tips** (hints in the window; warnings always show).
-  Changes apply to the open window. The accent colour is also used across the app.
-- The app and the floating window ask for the display's highest refresh rate.
-- The map under the result shows the chunk grid, and with the village grid on, the village cells and scattered squares.
-
 ## Phone settings that matter (HiOS and similar)
 
 - Lock the app in the recent apps screen and set its battery use to unrestricted, or the system may kill the floating window.
@@ -63,34 +115,19 @@ Window (the logo in its top-left corner manages everything):
 ## Notes
 
 - Android only lets the app with input focus read the clipboard. The window briefly becomes focusable when you tap Paste,
-  reads, then gives focus back to Minecraft. This may pause the game for a moment; if it opens the pause
-  menu, tell me and I will change the approach.
+  reads, then gives focus back to Minecraft. This may pause the game for a moment.
 - No library dependencies, so it builds offline.
+- The math lives twice, in `Calculator.java` / `VillageGrid.java` (floating window) and in `assets/index.html` (app
+  page). Keep them in step.
 
-## How the estimate works
+## Credits
 
-Every chunk gets a score: how likely a stronghold is there, times how likely nothing nearer to you is a stronghold
-(the eye always points at the nearest one), times how well it lines up with your throws. Chunks are grouped by the
-village cell or scattered square they belong to, and the groups are ranked.
+Made by echrvna with the help of Claude. Built using Code on the Go.
 
-- Scattered strongholds: the world is cut into 200 x 200 chunk squares. Each has a 25 percent chance of one stronghold,
-  placed in chunks 50 to 149 of the square.
-- Village strongholds: three near spawn, each placed on a village start. Villages sit on a grid, and how likely each
-  cell is comes from simulating the placement rule (the tables in `VillageGrid.java` and `index.html`).
-- One throw gives a ranked list of possible places along the line. Two or more throws cross, and the most likely
-  chunk wins. In simulated worlds a shown chance of 20 to 40 percent is right about that often.
-
-Three independent options, picked at the top of the page (the window uses the same choices):
-
-- **1.18+ or 1.16**: 1.18+ is the grid from 1.18.30 (34 chunks apart, villages only in the first 25 chunks of a cell,
-  so no villages in the other 144 blocks). 1.16 is the older grid (27 chunks apart, first 17 chunks).
-- **Normal or Ranked**: Ranked keeps the stronghold within 1200 blocks of spawn. Spawn is optional. Left blank it is
-  assumed to be near 0, 0 and the limit gets 300 blocks of slack. If nothing lines up inside the limit, the limit is
-  ignored and a note says so. Ranked always uses the village grid.
-- **Random or Village**: Village uses the village grid and scattered squares; Random allows a stronghold anywhere.
-
-The math lives twice, in `Calculator.java` / `VillageGrid.java` (bubble) and in `assets/index.html` (page).
-Keep them in step.
+- **Ma Ehy**: the 1.16 village grid mechanics (MCPE Stronghold Calculator)
+- **BowlerGuy**: the 1.18+ village grid mechanics
+- **pf1219**: StroCate, used as a cross-check
+- **Ninjabrain**: Ninjabrain Bot, the original inspiration for this project
 
 ## Layout
 
@@ -98,5 +135,7 @@ Keep them in step.
 - `VillageGrid.java` where strongholds can be: scattered squares and the village grid (plain Java)
 - `BubbleService.java` the floating window (icon, panel, focus bar) and clipboard capture
 - `Slots.java` the six shared slots A to F, plus the options and look settings
-- `MainActivity.java` WebView host and the Start/Stop switch
+- `Refresh.java` asks for the display's highest refresh rate
+- `MainActivity.java` WebView host; starts the floating window on launch
 - `assets/index.html` the calculator page
+- `docs/screenshots/` the pictures used in this file
