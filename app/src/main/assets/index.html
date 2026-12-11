@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stronghold Calculator</title>
+<style>
+:root{
+  --bg:#edf0f2;--card:#fff;--ink:#16222b;--mute:#5a6b78;--line:#d3dbe1;--field:#f7f9fa;
+  --acc:#0f766e;--warn:#a85b00;--bad:#b42318;--c0:#2563eb;--c1:#c2410c;--c2:#7c3aed;
+  color-scheme:light dark;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11171c;--card:#182027;--ink:#e6edf2;--mute:#97a8b5;--line:#2b3640;--field:#10161b;
+  --acc:#5eead4;--warn:#f2b45f;--bad:#ff8f84;--c0:#6ea2ff;--c1:#ff9a62;--c2:#b79bff;}}
+:root[data-theme="dark"]{
+  --bg:#11171c;--card:#182027;--ink:#e6edf2;--mute:#97a8b5;--line:#2b3640;--field:#10161b;
+  --acc:#5eead4;--warn:#f2b45f;--bad:#ff8f84;--c0:#6ea2ff;--c1:#ff9a62;--c2:#b79bff;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+#app{max-width:560px;margin:0 auto;padding:16px;background:var(--bg)}
+h1{font-size:1.35rem;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.result .big{font-size:2rem;font-weight:700;line-height:1.1;color:var(--acc)}
+.result .lbl{color:var(--mute);font-size:.85rem;margin-top:10px}
+.result .row2{display:flex;gap:20px;flex-wrap:wrap}
+.result .v{font-size:1.15rem;font-weight:600}
+.note{font-size:.88rem;margin:8px 0 0;color:var(--warn)}
+.note.bad{color:var(--bad)}
+.ok{font-size:.88rem;margin:8px 0 0;color:var(--mute)}
+svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:8px;background:var(--field)}
+svg text{fill:var(--mute);font-size:10px}
+.throw h2,#winCard h2{font-size:1rem;margin:0 0 8px}
+.throw label{display:block;font-size:.88rem;color:var(--mute);margin-top:8px}
+.tag{display:inline-block;min-width:1.4em;text-align:center;font-weight:700;color:var(--card);border-radius:4px;padding:0 4px;margin-right:6px}
+input{width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px}
+input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle;accent-color:var(--acc)}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--acc)}
+.chk{display:block;font-size:.95rem;margin-top:12px}
+.credits{text-align:center;color:var(--mute);font-size:.85rem;margin:22px 0 10px}
+.credits p{margin:4px 0}.credits ul{list-style:none;padding:0;margin:4px 0}.credits .cl{font-weight:600;color:var(--ink);margin-top:12px}
+.slab b{color:var(--ink);font-weight:600;margin-left:6px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btns{display:flex;gap:10px}
+button{flex:1;padding:11px;font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--on-acc,var(--bg));cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+#msg{font-size:.85rem;color:var(--warn);margin:8px 0 0;min-height:1em}
+[hidden]{display:none}
+.slab{display:block;font-size:.88rem;color:var(--mute);margin-top:10px}
+.alt{font-size:.95rem;margin-top:4px}.alt b{display:inline-block;min-width:1.2em;color:var(--mute)}.alt span{color:var(--mute);font-size:.85rem;margin-left:6px}
+.small{font-size:.8rem;color:var(--mute);margin:10px 0 0}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.sw button{flex:none;width:34px;height:34px;min-width:34px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.sw button.more{background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#10b981,#06b6d4,#6366f1,#d946ef,#f43f5e)}
+.pick{margin:4px 0 10px;touch-action:none}.pick[hidden]{display:none}
+.pick .sv{position:relative;height:150px;border-radius:8px;border:1px solid var(--line)}
+.pick .hue{position:relative;height:22px;margin-top:10px;border-radius:11px;border:1px solid var(--line);background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.pick i{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0006,inset 0 0 0 1px #0006;pointer-events:none}
+.pick .hue i{top:50%}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>Stronghold Calculator</h1>
+  <p class="sub">Bedrock Edition. Start the bubble, then in Minecraft copy your position after each step and tap the bubble: throw an eye and copy (A), then walk under the hovering eye and copy (B). One throw already gives a guess. For a sharper answer, throw again from a spot at least 100 blocks to the side (C, D), and optionally a third time (E, F). You can also type or paste into the boxes.</p>
+  <div class="card" id="modes">
+    <div class="btns"><button id="v118" type="button">1.18+</button><button id="v116" type="button" class="ghost">1.16</button></div>
+    <label class="chk"><input type="checkbox" id="ranked">Ranked (stronghold within 1200 blocks of spawn)</label>
+    <div id="spawnWrap" hidden><label class="slab">Spawn x z (optional)<input id="spawn" inputmode="text" autocomplete="off" placeholder="blank = near 0, 0"></label></div>
+    <label class="chk"><input type="checkbox" id="grid" checked>Village grid</label>
+    <p class="small" id="modeHelp"></p>
+  </div>
+  <div id="out" class="card result"></div>
+  <div id="throws"></div>
+  <div class="btns"><button id="reset" type="button" class="ghost">Reset</button></div>
+  <div class="card" id="winCard">
+    <h2>Floating window</h2>
+    <label class="slab">Window opacity<b id="opV"></b><input type="range" id="op" min="0" max="100" step="1"></label>
+    <label class="slab">Text opacity<b id="txV"></b><input type="range" id="tx" min="0" max="100" step="1"></label>
+    <label class="slab">Window size<b id="szV"></b><input type="range" id="sz" min="10" max="300" step="5"></label>
+    <label class="slab">Minimized icon size<b id="icV"></b><input type="range" id="ic" min="10" max="300" step="5"></label>
+    <label class="slab">Minimized icon opacity<b id="iopV"></b><input type="range" id="iop" min="0" max="100" step="1"></label>
+    <label class="chk"><input type="checkbox" id="tips" checked>Show tips in the floating window (warnings always show)</label>
+    <div class="slab">Background colour<div class="sw" id="bgSw"></div><div class="pick" id="bgPick" hidden></div><input id="bgHex" maxlength="7" autocomplete="off" spellcheck="false"></div>
+    <div class="slab">Accent colour<div class="sw" id="acSw"></div><div class="pick" id="acPick" hidden></div><input id="acHex" maxlength="7" autocomplete="off" spellcheck="false"></div>
+    <div class="btns"><button id="colReset" type="button" class="ghost">Default colours</button></div>
+    <p class="small">Lower opacity lets you see the game through the window. Text opacity only changes the table text. In the window, tap the logo once to minimize, tap it quickly three times to close, hold it to open this app. Drag the logo to move the window.</p>
+  </div>
+  <p class="small">Paste coordinates as shown in game, like “123.45 70.00 -456.78”. Decimals give much better results than whole numbers. Only x and z are used. Chances come from how Bedrock places strongholds, including the village grid of the mode you pick.</p>
+  <div class="credits">
+    <p>Made by echrvna with the help of Claude</p>
+    <p class="cl">Credits</p>
+    <ul><li>Ma Ehy (MCPE Stronghold Calculator)</li><li>pf1219 (StroCate)</li><li>BowlerGuy</li><li>Ninjabrain (Ninjabrain Bot)</li></ul>
+    <p>Built using Code on the Go</p>
+  </div>
+</div>
+<script>
+// BEGIN MATH
+// Same math as Calculator.java and VillageGrid.java. Keep the three in step.
+const NAMES=[["A","B"],["C","D"],["E","F"]];
+const AIM=0,EPS_WHOLE=0.5,EPS_DEC=0.15,MIN_SIGMA=0.002,RANGE=500,MIN_SHARE=0.03,MAX_LISTED=5,FLAT_DENSITY=1e-5,FLAT_BLOCK=16;
+// Stronghold chances. Scattered: 200x200 chunk squares, 25% chance of one in chunks 50..149 of each axis.
+// Village: three strongholds on village starts, see GRIDS.
+const SG=200,SF=50,ST=150,SD=0.25/10000,SPAWN_SLACK=300;
+const GRIDS={
+  // Village grid: cell k covers chunks [k*sp, k*sp+w); mass = expected village strongholds per cell x10000
+  // (rows = cell x from lo, columns = cell z from lo). cur: 1.18.30+. old: 1.16 ranked.
+  cur:{sp:34,w:25,lo:-13,mass:[
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,6,6,8,6,9,8,7,7,5,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,5,6,8,11,10,12,10,12,13,11,11,9,7,6,5,0,0,0,0,0],
+    [0,0,0,0,0,7,8,10,12,14,17,17,18,18,17,17,15,12,10,8,7,5,0,0,0,0],
+    [0,0,0,0,8,8,11,16,16,19,24,26,25,29,27,25,21,20,14,11,8,7,6,0,0,0],
+    [0,0,0,6,7,13,14,20,22,29,34,38,36,43,41,35,33,28,20,17,13,8,8,6,0,0],
+    [0,0,0,7,9,14,23,23,37,43,47,57,56,61,58,53,44,36,29,22,16,12,9,6,0,0],
+    [0,6,7,8,13,19,24,38,53,62,73,85,85,89,87,79,67,48,45,32,22,16,10,7,0,0],
+    [0,0,8,12,19,25,34,47,70,80,102,115,129,128,127,109,87,73,52,40,27,17,13,9,0,0],
+    [0,0,9,12,19,31,44,59,74,124,131,170,192,194,175,145,126,85,69,50,31,22,15,10,8,0],
+    [0,7,11,14,26,32,48,76,106,136,189,232,270,282,248,212,145,118,82,57,42,30,19,11,7,6],
+    [5,9,10,18,25,39,55,85,123,174,223,336,376,397,369,253,183,131,90,67,43,27,19,13,8,5],
+    [0,8,12,19,23,38,62,88,122,185,270,382,45,9,345,299,209,144,93,62,42,27,17,12,7,0],
+    [0,8,14,17,27,41,63,93,130,193,288,395,10,0,311,324,212,146,101,68,45,31,21,13,8,6],
+    [0,9,13,17,29,41,60,89,132,183,247,366,347,301,409,269,186,137,95,70,44,32,20,14,9,6],
+    [0,7,10,16,25,38,59,77,108,149,205,260,306,322,278,230,163,120,86,58,41,29,18,12,7,5],
+    [0,7,10,16,23,30,43,66,86,120,155,191,204,229,201,153,141,88,73,49,36,25,14,11,6,0],
+    [0,0,8,11,19,28,35,50,78,91,120,142,139,152,138,132,92,80,53,39,31,21,15,8,6,0],
+    [0,0,7,10,13,22,29,44,51,70,81,91,104,103,97,90,68,53,49,29,21,16,11,9,6,0],
+    [0,0,6,9,11,15,26,29,36,46,58,61,70,72,69,61,52,43,28,27,17,11,9,6,0,0],
+    [0,0,5,6,9,14,15,23,27,35,38,42,45,50,45,43,35,29,26,18,15,9,7,5,0,0],
+    [0,0,0,0,7,8,12,14,20,24,24,29,32,32,31,28,26,21,17,15,9,7,6,0,0,0],
+    [0,0,0,0,0,6,8,11,14,16,17,20,20,23,21,19,20,14,10,10,7,0,0,0,0,0],
+    [0,0,0,0,0,0,0,7,8,10,11,13,13,14,13,11,12,8,7,6,5,0,0,0,0,0],
+    [0,0,0,0,0,0,0,5,5,6,7,10,8,9,8,6,7,6,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,5,5,5,6,7,6,5,0,0,0,0,0,0,0,0,0]
+  ]},
+  old:{sp:27,w:17,lo:-12,mass:[
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,7,7,7,6,8,8,9,5,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,5,6,10,11,12,13,13,14,10,9,8,6,0,0,0,0,0,0],
+    [0,0,0,0,6,6,9,11,15,19,21,20,22,24,18,15,14,9,8,7,0,0,0,0],
+    [0,0,0,0,8,10,13,17,24,36,31,36,40,34,33,24,22,14,10,7,6,0,0,0],
+    [0,0,0,7,10,20,16,29,36,46,52,61,65,61,53,42,28,21,20,11,8,6,0,0],
+    [0,0,5,8,15,19,35,42,61,67,90,93,97,102,75,65,44,39,22,16,9,6,0,0],
+    [0,5,8,14,21,29,39,65,81,107,137,147,153,142,122,95,73,52,33,23,15,8,5,0],
+    [0,6,12,18,24,43,59,78,131,160,192,222,226,208,172,141,96,63,44,26,17,15,6,0],
+    [0,7,9,19,33,51,73,122,168,218,277,328,326,299,239,182,121,79,57,42,24,13,9,5],
+    [0,8,14,24,37,57,97,146,203,279,375,338,282,398,303,238,172,106,65,39,26,16,8,5],
+    [5,9,14,19,36,65,95,136,233,361,315,0,0,158,389,256,170,117,77,45,23,15,10,5],
+    [6,9,13,26,35,56,113,177,227,326,284,0,0,89,391,257,190,119,76,50,27,16,11,6],
+    [0,9,13,23,36,62,99,151,229,316,422,151,84,359,350,237,177,125,70,40,30,18,9,6],
+    [0,6,14,20,31,66,85,126,170,253,303,376,410,337,276,210,141,100,64,41,24,13,10,6],
+    [0,8,9,20,33,45,63,99,138,177,223,263,287,231,203,170,100,76,54,31,20,14,8,0],
+    [0,5,9,13,21,34,48,73,99,130,152,178,165,173,152,107,90,55,32,26,18,9,6,0],
+    [0,0,5,11,17,25,37,53,66,88,95,119,108,109,91,77,58,45,24,19,11,7,6,0],
+    [0,0,0,8,11,17,26,33,45,60,66,66,84,67,56,50,40,27,26,12,8,5,0,0],
+    [0,0,0,5,8,11,16,20,32,31,43,45,47,41,39,29,24,22,15,11,7,0,0,0],
+    [0,0,0,0,0,9,11,15,17,22,24,30,24,29,24,19,14,12,10,8,0,0,0,0],
+    [0,0,0,0,0,6,6,8,9,13,14,15,17,15,12,14,8,6,6,0,0,0,0,0],
+    [0,0,0,0,0,0,0,5,6,7,9,8,8,9,9,7,6,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0]
+  ]}
+};
+// Options: v116 = the 1.16 village grid (else 1.18.30+), ranked = stronghold kept within 1200 blocks of spawn
+// (always uses the village grid), village = use the village grid and scattered squares (off = anywhere).
+const RANKED_LIMIT=1200;
+const fmod=(a,n)=>((a%n)+n)%n,fdiv=(a,n)=>Math.floor(a/n);
+const scattered=(cx,cz)=>{const mx=fmod(cx,SG),mz=fmod(cz,SG);return mx>=SF&&mx<ST&&mz>=SF&&mz<ST?SD:0;};
+const cell=(g,c)=>fdiv(c,g.sp);
+const village=(g,cx,cz)=>{
+  const kx=cell(g,cx),kz=cell(g,cz);
+  if(cx-kx*g.sp>=g.w||cz-kz*g.sp>=g.w) return 0;
+  const i=kx-g.lo,j=kz-g.lo;
+  if(i<0||j<0||i>=g.mass.length||j>=g.mass.length) return 0;
+  return g.mass[i][j]/10000/(g.w*g.w);
+};
+// With the village grid off every chunk is equally likely (chance per chunk), grouped in blocks of FLAT_BLOCK chunks.
+const density=(g,useGrid,cx,cz)=>useGrid?scattered(cx,cz)+village(g,cx,cz):FLAT_DENSITY;
+
+const parse=(s)=>{
+  const n=(s||"").replace(/\u2212/g,"-").match(/-?\d+(?:\.\d+)?/g);
+  if(!n) return null;
+  const v=n.map(Number), ints=n.every(t=>!t.includes("."));
+  if(v.length>=3) return {x:v[0],z:v[2],ints};
+  if(v.length===2) return {x:v[0],z:v[1],ints};
+  return null;
+};
+function snap(x,z){
+  const cx=Math.round(x/16),cz=Math.round(z/16);
+  return {cx,cz,sx:cx*16+4,sz:cz*16+4,off:Math.hypot(x-cx*16,z-cz*16)};
+}
+// Expected number of strongholds within r chunks of (ax,az), for r = 0, DR, 2DR ... (nothing nearer may be one)
+const DR=2,ANGLES=180;
+function expectedCount(g,useGrid,ax,az){
+  const bins=Math.floor(RANGE/DR),cum=[0],dTheta=2*Math.PI/ANGLES;
+  let acc=0;
+  for(let i=0;i<bins;i++){
+    const r=(i+0.5)*DR;let ring=0;
+    for(let j=0;j<ANGLES;j++){
+      const th=(j+0.5)*dTheta;
+      ring+=density(g,useGrid,Math.floor(ax+r*Math.cos(th)),Math.floor(az+r*Math.sin(th)));
+    }
+    acc+=ring*r*DR*dTheta;cum.push(acc);
+  }
+  return cum;
+}
+function survival(cum,d){
+  const f=d/DR,i=Math.floor(f);
+  if(i>=cum.length-1) return Math.exp(-cum[cum.length-1]);
+  return Math.exp(-(cum[i]+(cum[i+1]-cum[i])*(f-i)));
+}
+// Scores every chunk near the lines; groups them by village cell or scattered square, most likely first.
+// A group sits at its average chunk for one throw, or at its most likely chunk when the lines cross.
+function rank(lines,crossing,grid,useGrid,limit,spawnX,spawnZ){
+  const first=lines[0];let main=first;
+  for(const l of lines) if(l.sigma<main.sigma) main=l;
+  const cum=expectedCount(grid,useGrid,first.x/16,first.z/16),groups=new Map(),reach=RANGE*16;
+  const byX=Math.abs(main.dx)>=Math.abs(main.dz);
+  const a0=byX?main.x:main.z,ad=byX?main.dx:main.dz,a1=a0+ad*reach;
+  const lo=Math.floor(Math.min(a0,a1)/16)-1,hi=Math.floor(Math.max(a0,a1)/16)+1;
+  for(let c=lo;c<=hi;c++){
+    const t=((c*16+AIM)-a0)/ad;
+    if(t<-16||t>reach+16) continue;
+    const half=6*main.sigma*Math.max(t,0)+24;
+    const mid=byX?main.z+main.dz*t:main.x+main.dx*t;
+    const span=half/Math.abs(ad);
+    const d0=Math.floor((mid-span)/16),d1=Math.floor((mid+span)/16)+1;
+    for(let d=d0;d<=d1;d++){
+      const cx=byX?c:d,cz=byX?d:c,dens=density(grid,useGrid,cx,cz);
+      if(dens<=0) continue;
+      const tx=cx*16+AIM,tz=cz*16+AIM;
+      if(limit>0&&Math.hypot(tx-spawnX,tz-spawnZ)>limit) continue;
+      let logL=0,ok=true;
+      for(const l of lines){
+        const vx=tx-l.x,vz=tz-l.z,dot=vx*l.dx+vz*l.dz;
+        if(dot<=0){ok=false;break;}
+        const ang=Math.atan2(vx*l.dz-vz*l.dx,dot);
+        logL-=ang*ang/(2*l.sigma*l.sigma);
+      }
+      if(!ok||logL<-18) continue;
+      const dist=Math.hypot(tx-first.x,tz-first.z)/16;
+      const wt=Math.exp(logL)*survival(cum,dist)*dens;
+      if(wt<=0) continue;
+      const vil=useGrid&&village(grid,cx,cz)>0;
+      const key=!useGrid?"F"+fdiv(cx,FLAT_BLOCK)+","+fdiv(cz,FLAT_BLOCK):vil?"V"+cell(grid,cx)+","+cell(grid,cz):"S"+fdiv(cx,SG)+","+fdiv(cz,SG);
+      let g=groups.get(key);
+      if(!g){g={village:vil,any:!useGrid,sum:0,sx:0,sz:0,sxx:0,szz:0,bw:0,bx:0,bz:0};groups.set(key,g);}
+      if(wt>g.bw){g.bw=wt;g.bx=cx;g.bz=cz;}
+      g.sum+=wt;g.sx+=wt*cx;g.sz+=wt*cz;g.sxx+=wt*cx*cx;g.szz+=wt*cz*cz;
+    }
+  }
+  let total=0;
+  for(const g of groups.values()) total+=g.sum;
+  const out=[];
+  if(total<=0) return out;
+  const sorted=[...groups.values()].sort((p,q)=>q.sum-p.sum);
+  for(const g of sorted){
+    const share=g.sum/total;
+    if(out.length&&(share<MIN_SHARE||out.length>=MAX_LISTED)) break;
+    const mx=g.sx/g.sum,mz=g.sz/g.sum;
+    const v=Math.max(0,g.sxx/g.sum-mx*mx)+Math.max(0,g.szz/g.sum-mz*mz);
+    const cx=crossing?g.bx:Math.round(mx),cz=crossing?g.bz:Math.round(mz);
+    out.push({cx,cz,sx:cx*16+4,sz:cz*16+4,share,spread:16*Math.sqrt(v),village:g.village,any:g.any});
+  }
+  return out;
+}
+// inputs: one [A, B] text pair per throw; blank pairs are skipped. One throw is enough.
+// o = {v116, ranked, village, spawn}. spawn is an optional "x z"; blank means near 0, 0.
+function solve(inputs,o={v116:false,ranked:false,village:true,spawn:""}){
+  const useGrid=!!(o.village||o.ranked),gridData=o.v116?GRIDS.old:GRIDS.cur,spawnText=o.spawn||"";
+  const lines=[],notes=[];let whole=true;
+  inputs.forEach((r,i)=>{
+    const A=parse(r[0]),B=parse(r[1]),L=NAMES[i];
+    if(!A&&!B) return;
+    if(!A||!B){notes.push(`Throw ${i+1}: enter both ${L[0]} and ${L[1]}.`);return;}
+    const dx=B.x-A.x,dz=B.z-A.z,len=Math.hypot(dx,dz);
+    if(len<1){notes.push(`Throw ${i+1}: ${L[0]} and ${L[1]} are less than 1 block apart, so there is no direction to measure.`);return;}
+    if(!A.ints||!B.ints) whole=false;
+    const eps=(A.ints||B.ints)?EPS_WHOLE:EPS_DEC;
+    const sigma=Math.max(MIN_SIGMA,eps*Math.SQRT2/len);
+    lines.push({i,name:L[0],x:A.x,z:A.z,dx:dx/len,dz:dz/len,len,sigma});
+    if(len<6) notes.push(`Throw ${i+1}: only ${len.toFixed(1)} blocks between ${L[0]} and ${L[1]}, so the direction is rough. The eye flies about 12 blocks, so stand directly under it.`);
+  });
+  const out={lines,notes,whole,cands:[],single:lines.length===1};
+  if(!lines.length){out.status="need";return out;}
+  // Raw crossing: least squares, minimising the summed squared distance to every line.
+  let res=null;
+  if(lines.length>=2){
+    let a=0,b=0,c=0,e=0,f=0;
+    for(const t of lines){
+      const m11=1-t.dx*t.dx,m12=-t.dx*t.dz,m22=1-t.dz*t.dz;
+      a+=m11;b+=m12;c+=m22;e+=m11*t.x+m12*t.z;f+=m12*t.x+m22*t.z;
+    }
+    const det=a*c-b*b;
+    if(det<3e-4){
+      notes.push("The throws are almost parallel, so they act like one throw. Throw again from a spot further to the side to pin it down.");
+    }else{
+      const x=(c*e-b*f)/det,z=(a*f-b*e)/det;
+      let behind=false,sq=0;
+      for(const t of lines){
+        if((x-t.x)*t.dx+(z-t.z)*t.dz<0) behind=true;
+        const p=(x-t.x)*t.dz-(z-t.z)*t.dx;sq+=p*p;
+      }
+      res={x,z,behind,rms:Math.sqrt(sq/lines.length)};
+    }
+  }
+  out.res=res;
+  // Ranked seeds keep the stronghold within a set distance of spawn.
+  let limit=o.ranked?RANKED_LIMIT:0,spawnX=0,spawnZ=0;
+  if(limit>0){
+    const sp=parse(spawnText);
+    if(sp){spawnX=sp.x;spawnZ=sp.z;}else limit+=SPAWN_SLACK;
+  }
+  let cands;
+  if(!useGrid&&res){
+    // No village grid and the lines cross: plain triangulation, the crossing snapped to the nearest chunk.
+    const raw=snap(res.x,res.z);
+    cands=[{cx:raw.cx,cz:raw.cz,sx:raw.sx,sz:raw.sz,share:1,spread:0,village:false,any:true}];
+  }else cands=rank(lines,!!res,gridData,useGrid,limit,spawnX,spawnZ);
+  if(!cands.length&&limit>0){
+    cands=rank(lines,!!res,gridData,useGrid,0,0,0);
+    if(cands.length) notes.push("Nothing that lines up is within the spawn limit, so the spawn limit was ignored. Check the spawn and your throws.");
+  }
+  out.cands=cands;
+  let s;
+  if(cands.length){
+    const best=cands[0];
+    let off;
+    if(res) off=Math.hypot(res.x-best.cx*16,res.z-best.cz*16);
+    else{const f=lines[0];off=Math.abs((best.cx*16-f.x)*f.dz-(best.cz*16-f.z)*f.dx);}
+    s={cx:best.cx,cz:best.cz,sx:best.sx,sz:best.sz,off};
+  }else if(res){
+    s=snap(res.x,res.z);
+    notes.push("That does not line up with any place a stronghold can generate, so this is just the nearest chunk to where the lines cross.");
+  }else{out.status="nomatch";return out;}
+  out.status="ok";out.s=s;
+  // Rough error across the line: worse the further you are.
+  out.lat=Math.max(...lines.map(t=>Math.hypot(s.sx-t.x,s.sz-t.z)*t.sigma));
+  const last=lines[lines.length-1];
+  out.dist=Math.hypot(s.sx-last.x,s.sz-last.z);
+  out.share=cands.length?cands[0].share:0;
+  out.spread=cands.length?cands[0].spread:0;
+  out.uncertain=!cands.length||out.share<0.6||out.spread>24||out.lat>8||(!!res&&s.off>5);
+  return out;
+}
+// END MATH
+
+const $=(id)=>document.getElementById(id);
+const out=$("out");
+const rows=[];
+const KEY="stronghold-calculator";
+
+NAMES.forEach((L,i)=>{
+  const d=document.createElement("div");d.className="card throw";
+  d.innerHTML=`<h2>Throw ${i+1}${i>0?" (optional)":""}</h2>
+  <label><span class="tag" style="background:var(--c${i})">${L[0]}</span>Where you threw<input inputmode="text" autocomplete="off" placeholder="x y z"></label>
+  <label><span class="tag" style="background:var(--c${i})">${L[1]}</span>Directly under the hovering eye<input inputmode="text" autocomplete="off" placeholder="x y z"></label>`;
+  $("throws").append(d);
+  const ins=d.querySelectorAll("input");rows.push(ins);
+  ins.forEach(el=>el.addEventListener("input",()=>{save();render();}));
+});
+const HAS=typeof Android!=="undefined";
+function readStore(){
+  try{const v=JSON.parse((HAS?Android.getSlots():localStorage.getItem(KEY))||"[]");return Array.isArray(v)?v:[];}catch{return [];}
+}
+function loadSlots(){
+  const v=readStore();
+  rows.forEach((r,i)=>{
+    const a=v[i*2]||"",b=v[i*2+1]||"";
+    if(r[0].value!==a) r[0].value=a;   // only touch changed boxes so typing is not interrupted
+    if(r[1].value!==b) r[1].value=b;
+  });
+}
+function save(){
+  const s=JSON.stringify(rows.flatMap(r=>[r[0].value,r[1].value]));
+  try{if(HAS) Android.setSlots(s); else localStorage.setItem(KEY,s);}catch{}
+}
+// Options shared with the bubble like the slots: version, ranked, village, spawn, and the bubble's look.
+const DEF={v116:false,ranked:false,village:true,opacity:60,textOpacity:100,size:100,iconSize:100,iconOpacity:85,tips:true,bg:"#121a21",accent:"#5eead4"};
+const st=Object.assign({},DEF);
+const spawn=$("spawn"),gridBox=$("grid"),rankedBox=$("ranked"),tipsBox=$("tips"),bgHex=$("bgHex"),acHex=$("acHex");
+// slider id, setting, min, max, fallback
+const SL=[["op","opacity",0,100,60],["tx","textOpacity",0,100,100],["sz","size",10,300,100],["ic","iconSize",10,300,100],["iop","iconOpacity",0,100,85]];
+const BG_SW=["#121a21","#000000","#1b1b2f","#2b1d3a","#12261c","#2a1a14"],AC_SW=["#5eead4","#fbbf24","#f472b6","#60a5fa","#a3e635","#f87171"];
+const isHex=(t)=>/^#[0-9a-fA-F]{6}$/.test(t);
+const clampN=(v,lo,hi,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;};
+function readSettings(){
+  try{const v=JSON.parse((HAS?Android.getSettings():localStorage.getItem(KEY+"-settings"))||"{}");return v||{};}catch{return {};}
+}
+function saveSettings(){
+  const s=JSON.stringify({v116:st.v116,ranked:st.ranked,village:st.village,spawn:spawn.value,opacity:st.opacity,textOpacity:st.textOpacity,size:st.size,iconSize:st.iconSize,iconOpacity:st.iconOpacity,tips:st.tips,bg:st.bg,accent:st.accent});
+  try{if(HAS) Android.setSettings(s); else localStorage.setItem(KEY+"-settings",s);}catch{}
+}
+// What the calculation uses. Ranked always uses the village grid.
+const opts=()=>({v116:st.v116,ranked:st.ranked,village:st.village||st.ranked,spawn:spawn.value});
+// colours
+function hex2hsv(h){
+  const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let H=0;
+  if(d){H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360;}
+  return [H,mx?d/mx:0,mx];
+}
+function hsv2hex(H,S,V){
+  const f=(n)=>{const k=(n+H/60)%6;return V-V*S*Math.max(0,Math.min(k,4-k,1));};
+  return "#"+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("");
+}
+const onAcc=(h)=>{const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return (0.299*r+0.587*g+0.114*b)/255>0.55?"#0b1217":"#ffffff";};
+function applyAccent(){
+  const rs=document.documentElement.style;
+  if(st.accent===DEF.accent){rs.removeProperty("--acc");rs.removeProperty("--on-acc");}
+  else{rs.setProperty("--acc",st.accent);rs.setProperty("--on-acc",onAcc(st.accent));}
+}
+function swatches(el,list,key){
+  el.innerHTML=list.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}" class="${st[key]===c?"on":""}"></button>`).join("")
+    +`<button type="button" class="more" data-more="1" aria-label="Pick any colour"></button>`;
+}
+// A colour square plus hue bar. Drags set the setting straight away.
+function makePicker(el,key){
+  el.innerHTML='<div class="sv"><i></i></div><div class="hue"><i></i></div>';
+  const sv=el.children[0],hue=el.children[1],svk=sv.firstChild,hk=hue.firstChild;
+  let H=0,S=1,V=1;
+  const paint=()=>{sv.style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${H},100%,50%))`;svk.style.left=S*100+"%";svk.style.top=(1-V)*100+"%";hk.style.left=H/360*100+"%";};
+  const drag=(box,fn)=>{
+    const at=(e)=>{const r=box.getBoundingClientRect();fn(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)));paint();st[key]=hsv2hex(H,S,V);saveSettings();syncUI(true);};
+    box.addEventListener("pointerdown",e=>{box.setPointerCapture(e.pointerId);box.dragging=true;at(e);});
+    box.addEventListener("pointermove",e=>{if(box.dragging) at(e);});
+    box.addEventListener("pointerup",()=>{box.dragging=false;});box.addEventListener("pointercancel",()=>{box.dragging=false;});
+  };
+  drag(sv,(x,y)=>{S=x;V=1-y;});drag(hue,(x)=>{H=x*360;});
+  el.load=()=>{[H,S,V]=hex2hsv(st[key]);paint();};
+  return el;
+}
+const pickers={bg:makePicker($("bgPick"),"bg"),accent:makePicker($("acPick"),"accent")};
+function syncUI(fromPicker){
+  $("v118").className=st.v116?"ghost":"";$("v116").className=st.v116?"":"ghost";
+  rankedBox.checked=st.ranked;
+  $("spawnWrap").hidden=!st.ranked;
+  gridBox.checked=st.village||st.ranked;gridBox.disabled=st.ranked;
+  tipsBox.checked=st.tips;
+  $("modeHelp").textContent=(st.v116?"1.16 village grid (27 chunks). ":"1.18.30+ village grid (34 chunks). ")
+    +(st.ranked?"Ranked: the stronghold is kept within 1200 blocks of spawn and the village grid is always used. If spawn is blank it is assumed to be near 0, 0, with 300 blocks of slack."
+      :st.village?"Strongholds are expected where Bedrock places them: village grid cells near spawn and scattered zones further out."
+      :"Village grid off: a stronghold can be anywhere, so this is plain triangulation like the original app. One throw then gives only a rough, wide guess.");
+  $("opV").textContent=st.opacity+"%";$("txV").textContent=st.textOpacity+"%";$("szV").textContent=st.size+"%";$("icV").textContent=st.iconSize+"%";$("iopV").textContent=st.iconOpacity+"%";
+  swatches($("bgSw"),BG_SW,"bg");swatches($("acSw"),AC_SW,"accent");
+  if(document.activeElement!==bgHex) bgHex.value=st.bg;
+  if(document.activeElement!==acHex) acHex.value=st.accent;
+  applyAccent();
+}
+function loadSettings(){
+  const v=readSettings();
+  // settings saved by the earlier single "mode" option: mode 1 meant 1.16 and ranked
+  if(v.v116===undefined&&v.mode===1){v.v116=true;v.ranked=true;}
+  st.v116=v.v116===true;st.ranked=v.ranked===true;
+  st.village=(v.village!==undefined?v.village:v.grid)!==false;
+  st.tips=v.tips!==false;
+  SL.forEach(([id,k,lo,hi,d])=>{st[k]=clampN(v[k],lo,hi,d);});
+  st.bg=isHex(v.bg)?v.bg.toLowerCase():DEF.bg;st.accent=isHex(v.accent)?v.accent.toLowerCase():DEF.accent;
+  const sp=v.spawn||"";
+  if(spawn.value!==sp) spawn.value=sp;   // only touch fields when changed so typing and dragging are not interrupted
+  SL.forEach(([id,k])=>{const el=$(id);if(el.value!==String(st[k])) el.value=st[k];});
+  syncUI();
+}
+function change(){saveSettings();syncUI();render();}
+$("v118").addEventListener("click",()=>{st.v116=false;change();});
+$("v116").addEventListener("click",()=>{st.v116=true;change();});
+rankedBox.addEventListener("change",()=>{st.ranked=rankedBox.checked;change();});
+gridBox.addEventListener("change",()=>{if(!st.ranked){st.village=gridBox.checked;change();}});
+tipsBox.addEventListener("change",()=>{st.tips=tipsBox.checked;saveSettings();});
+spawn.addEventListener("input",()=>{saveSettings();render();});
+SL.forEach(([id,k])=>$(id).addEventListener("input",()=>{st[k]=Number($(id).value);saveSettings();syncUI();}));
+[["bgSw","bg","bgPick"],["acSw","accent","acPick"]].forEach(([id,k,pk])=>$(id).addEventListener("click",e=>{
+  const t=e.target;if(!t.dataset) return;
+  if(t.dataset.more){const p=$(pk);p.hidden=!p.hidden;if(!p.hidden) p.load();return;}
+  if(t.dataset.c){st[k]=t.dataset.c;saveSettings();syncUI();if(!$(pk).hidden) $(pk).load();}
+}));
+[[bgHex,"bg","bgPick"],[acHex,"accent","acPick"]].forEach(([el,k,pk])=>el.addEventListener("input",()=>{let t=el.value.trim();if(t&&t[0]!=="#")t="#"+t;if(isHex(t)){st[k]=t.toLowerCase();saveSettings();syncUI();if(!$(pk).hidden) $(pk).load();}}));
+$("colReset").addEventListener("click",()=>{st.bg=DEF.bg;st.accent=DEF.accent;saveSettings();syncUI();Object.values(pickers).forEach(p=>{if(!p.hidden) p.load();});});
+window.reloadSlots=()=>{loadSlots();loadSettings();render();};
+loadSlots();
+loadSettings();
+$("reset").addEventListener("click",()=>{rows.forEach(r=>{r[0].value="";r[1].value="";});save();render();});
+
+// Simulated map under the plot: scattered squares and village cells (when the village grid is in use) and the chunk grid.
+function gridLayer(o,X,Y,k,cx,cz,W,H){
+  const useGrid=!!(o.village||o.ranked),gd=o.v116?GRIDS.old:GRIDS.cur;
+  const x0=cx-W/2/k,x1=cx+W/2/k,z0=cz-H/2/k,z1=cz+H/2/k;   // visible blocks
+  const rect=(ax,az,bx,bz,style)=>{
+    const l=Math.max(+X(ax),0),t=Math.max(+Y(az),0),r=Math.min(+X(bx),W),b=Math.min(+Y(bz),H);
+    return r>l&&b>t?`<rect x="${l}" y="${t}" width="${(r-l).toFixed(1)}" height="${(b-t).toFixed(1)}" ${style}/>`:"";
+  };
+  let g="";
+  if(useGrid){
+    const sgb=SG*16;   // scattered squares, only chunks SF..ST-1 of each can hold one
+    for(let i=fdiv(x0,sgb);i<=fdiv(x1,sgb);i++)for(let j=fdiv(z0,sgb);j<=fdiv(z1,sgb);j++){
+      g+=rect((i*SG+SF)*16,(j*SG+SF)*16,(i*SG+ST)*16,(j*SG+ST)*16,'fill="var(--c2)" fill-opacity=".10" stroke="var(--c2)" stroke-opacity=".35" stroke-dasharray="3 3" stroke-width=".8"');
+    }
+    const cb=gd.sp*16;   // village cells: villages start in the first w chunks of each cell, only cells with some mass are possible
+    for(let i=fdiv(x0,cb);i<=fdiv(x1,cb);i++)for(let j=fdiv(z0,cb);j<=fdiv(z1,cb);j++){
+      if(village(gd,i*gd.sp,j*gd.sp)>0) g+=rect(i*cb,j*cb,(i*gd.sp+gd.w)*16,(j*gd.sp+gd.w)*16,'fill="var(--acc)" fill-opacity=".16" stroke="var(--acc)" stroke-opacity=".5" stroke-width=".8"');
+    }
+  }
+  // chunk grid: every n chunks so lines stay at least ~4 px apart
+  let n=1;while(n*16*k<4) n*=2;
+  const step=n*16;let lines="";
+  const i0=fdiv(x0,step),i1=fdiv(x1,step),j0=fdiv(z0,step),j1=fdiv(z1,step);
+  if((i1-i0)+(j1-j0)<=160){
+    for(let i=i0;i<=i1+1;i++) lines+=`M${X(i*step)} 0V${H}`;
+    for(let j=j0;j<=j1+1;j++) lines+=`M0 ${Y(j*step)}H${W}`;
+    g+=`<path d="${lines}" stroke="var(--mute)" stroke-opacity=".28" stroke-width=".5" fill="none"/>`;
+  }
+  g+=`<text x="${W-8}" y="${H-8}" text-anchor="end">grid: ${n===1?"1 chunk":n+" chunks"}${useGrid?" · shaded: villages, scattered":""}</text>`;
+  return g;
+}
+function plot(r,o){
+  const W=300,H=190,m=24,from=r.lines.map(t=>[t.x,t.z]),spots=r.cands.map(c=>[c.sx,c.sz]);
+  if(!spots.length) spots.push([r.s.sx,r.s.sz]);
+  const pts=[...from,...spots],xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);
+  const w=Math.max(Math.max(...xs)-Math.min(...xs),40),h=Math.max(Math.max(...zs)-Math.min(...zs),40);
+  const k=Math.min((W-2*m)/w,(H-2*m)/h),cx=(Math.max(...xs)+Math.min(...xs))/2,cz=(Math.max(...zs)+Math.min(...zs))/2;
+  const X=x=>(W/2+(x-cx)*k).toFixed(1),Y=z=>(H/2+(z-cz)*k).toFixed(1);
+  let g=gridLayer(o,X,Y,k,cx,cz,W,H);
+  g+=`<text x="8" y="14">N at top</text>`;
+  r.lines.forEach(t=>{
+    const reach=Math.max(...spots.map(p=>Math.hypot(p[0]-t.x,p[1]-t.z)))*1.1;
+    g+=`<line x1="${X(t.x)}" y1="${Y(t.z)}" x2="${X(t.x+t.dx*reach)}" y2="${Y(t.z+t.dz*reach)}" stroke="var(--c${t.i})" stroke-width="1.5"/>`;
+    g+=`<circle cx="${X(t.x)}" cy="${Y(t.z)}" r="4" fill="var(--c${t.i})"/><text x="${+X(t.x)+7}" y="${+Y(t.z)-6}">${t.name}</text>`;
+  });
+  spots.forEach((p,i)=>{
+    if(i===0){
+      g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="7" fill="none" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="2.5" fill="var(--acc)"/>`;
+    }else{
+      g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="2 2"/><text x="${+X(p[0])+8}" y="${+Y(p[1])+4}">${i+1}</text>`;
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top-down plot of your throws and the estimated stairs">${g}</svg>`;
+}
+
+const pct=(x)=>Math.max(1,Math.round(x*100))+"%";
+
+function render(){
+  const r=solve(rows.map(x=>[x[0].value,x[1].value]),opts());
+  let h="";
+  const nt=r.notes.map(n=>`<p class="note">${n}</p>`).join("");
+  h=nt;
+  if(r.status==="need"){
+    h=`<div class="lbl">Enter A and B to get a stronghold estimate.</div>`+h;
+  }else if(r.status==="nomatch"){
+    h=`<div class="note bad">No place a stronghold can generate lines up with this throw. Check the coordinates.</div>`+h;
+  }else{
+    const s=r.s,c=r.cands[0];
+    h=`<div class="lbl">${r.single?"Best guess from one throw":"Starter staircase"}</div><div class="big">${s.sx}, ${s.sz}</div>
+    <div class="row2"><div><div class="lbl">Nether</div><div class="v">${Math.round(s.sx/8)}, ${Math.round(s.sz/8)}</div></div>
+    <div><div class="lbl">Chunk</div><div class="v">${s.cx}, ${s.cz}</div></div>
+    <div><div class="lbl">Distance</div><div class="v">${Math.round(r.dist)} blocks</div></div>
+    ${c?`<div><div class="lbl">Chance</div><div class="v">${pct(r.share)}</div></div>`:""}</div>`+nt;
+    if(r.res&&r.res.behind) h+=`<p class="note bad">The estimate is behind one of your throws. A coordinate is probably wrong, so check the entries.</p>`;
+    else if(r.single) h+=`<p class="note">One throw gives a direction, not a spot. This guess is spread over about ±${Math.round(r.spread)} blocks along the line. Walk toward it, then throw again from a spot at least 100 blocks to the side to pin it down.</p>`;
+    else if(r.uncertain) h+=`<p class="note">Chunk is uncertain: expected error is about ±${Math.round(r.lat)} blocks${r.res?`, and the raw crossing is ${s.off.toFixed(1)} blocks from the nearest chunk corner`:""}${r.share<0.6?`, and it is only ${pct(r.share)} likely`:""}. Walk closer and throw again, or add another throw.</p>`;
+    else h+=`<p class="ok">Expected error about ±${Math.round(r.lat)} blocks${r.whole?" (whole-number coordinates limit this)":""}.${r.res&&r.lines.length>2?` The lines miss each other by ${r.res.rms.toFixed(1)} blocks on average.`:""}</p>`;
+    if(r.cands.length>1){
+      h+=`<div class="lbl">Other possibilities</div>`;
+      r.cands.slice(1).forEach((o,i)=>{
+        h+=`<div class="alt"><b>${i+2}</b> ${o.sx}, ${o.sz} <span>${pct(o.share)} · ${o.any?"anywhere":o.village?"village":"scattered"}</span></div>`;
+      });
+    }
+    h+=plot(r,opts());
+  }
+  out.innerHTML=h;
+}
+
+render();
+</script>
+</body>
+</html>

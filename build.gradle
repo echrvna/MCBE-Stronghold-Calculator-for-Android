@@ -1,0 +1,4 @@
+// Plugin version: Code on the Go runs Gradle 9.6.1, which needs Android Gradle plugin 9.x (8.x fails on it).
+plugins {
+    id 'com.android.application' version '9.3.1' apply false
+}
