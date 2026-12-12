@@ -126,7 +126,7 @@ Made by echrvna with the help of Claude. Built using Code on the Go.
 
 - **Ma Ehy**: the 1.16 village grid mechanics (MCPE Stronghold Calculator) https://github.com/ma-ehy/MCPE-Stronghold-Calculator
 - **BowlerGuy**: the 1.18+ village grid mechanics https://youtu.be/_jmNzzJLEdY
-- **pf1219**: StroCate, used as a cross-check https://github.com/ma-ehy/MCPE-Stronghold-Calculator
+- **pf1219**: StroCate, used as a cross-check https://github.com/pf1219/StroCate-MCBE_Stronghold_Calculator
 - **Ninjabrain**: Ninjabrain Bot, the original inspiration for this project https://github.com/Ninjabrain1/Ninjabrain-Bot
 
 ## Layout
