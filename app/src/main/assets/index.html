@@ -40,7 +40,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle;accent-co
 input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--acc)}
 .chk{display:block;font-size:.95rem;margin-top:12px}
 .credits{text-align:center;color:var(--mute);font-size:.85rem;margin:22px 0 10px}
-.credits p{margin:4px 0}.credits ul{list-style:none;padding:0;margin:4px 0}.credits .cl{font-weight:600;color:var(--ink);margin-top:12px}
+.credits p{margin:4px 0}.credits ul{list-style:none;padding:0;margin:4px 0}.credits .cl{font-weight:600;color:var(--ink);margin-top:12px}.credits a{color:var(--acc);text-decoration:underline}
 .slab b{color:var(--ink);font-weight:600;margin-left:6px}
 input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .btns{display:flex;gap:10px}
@@ -67,7 +67,7 @@ button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
   <h1>Stronghold Calculator</h1>
   <p class="sub">Bedrock Edition. Start the bubble, then in Minecraft copy your position after each step and tap the bubble: throw an eye and copy (A), then walk under the hovering eye and copy (B). One throw already gives a guess. For a sharper answer, throw again from a spot at least 100 blocks to the side (C, D), and optionally a third time (E, F). You can also type or paste into the boxes.</p>
   <div class="card" id="modes">
-    <div class="btns"><button id="v118" type="button">1.18+</button><button id="v116" type="button" class="ghost">1.16</button></div>
+    <div class="btns"><button id="v118" type="button">1.21</button><button id="v116" type="button" class="ghost">1.16</button></div>
     <label class="chk"><input type="checkbox" id="ranked">Ranked (stronghold within 1200 blocks of spawn)</label>
     <div id="spawnWrap" hidden><label class="slab">Spawn x z (optional)<input id="spawn" inputmode="text" autocomplete="off" placeholder="blank = near 0, 0"></label></div>
     <label class="chk"><input type="checkbox" id="grid" checked>Village grid</label>
@@ -93,7 +93,7 @@ button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
   <div class="credits">
     <p>Made by echrvna with the help of Claude</p>
     <p class="cl">Credits</p>
-    <ul><li>Ma Ehy (MCPE Stronghold Calculator)</li><li>pf1219 (StroCate)</li><li>BowlerGuy</li><li>Ninjabrain (Ninjabrain Bot)</li></ul>
+    <ul><li><a href="https://bedrockranked.com">Bedrock Ranked</a></li><li><a href="https://github.com/ma-ehy/MCPE-Stronghold-Calculator">Ma Ehy (MCPE Stronghold Calculator)</a></li><li><a href="https://github.com/pf1219/StroCate-MCBE_Stronghold_Calculator">pf1219 (StroCate)</a></li><li><a href="https://youtu.be/_jmNzzJLEdY">BowlerGuy</a></li><li><a href="https://github.com/Ninjabrain1/Ninjabrain-Bot">Ninjabrain (Ninjabrain Bot)</a></li></ul>
     <p>Built using Code on the Go</p>
   </div>
 </div>
@@ -107,34 +107,34 @@ const AIM=0,EPS_WHOLE=0.5,EPS_DEC=0.15,MIN_SIGMA=0.002,RANGE=500,MIN_SHARE=0.03,
 const SG=200,SF=50,ST=150,SD=0.25/10000,SPAWN_SLACK=300;
 const GRIDS={
   // Village grid: cell k covers chunks [k*sp, k*sp+w); mass = expected village strongholds per cell x10000
-  // (rows = cell x from lo, columns = cell z from lo). cur: 1.18.30+. old: 1.16 ranked.
-  cur:{sp:34,w:25,lo:-13,mass:[
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,6,6,8,6,9,8,7,7,5,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,5,6,8,11,10,12,10,12,13,11,11,9,7,6,5,0,0,0,0,0],
-    [0,0,0,0,0,7,8,10,12,14,17,17,18,18,17,17,15,12,10,8,7,5,0,0,0,0],
-    [0,0,0,0,8,8,11,16,16,19,24,26,25,29,27,25,21,20,14,11,8,7,6,0,0,0],
-    [0,0,0,6,7,13,14,20,22,29,34,38,36,43,41,35,33,28,20,17,13,8,8,6,0,0],
-    [0,0,0,7,9,14,23,23,37,43,47,57,56,61,58,53,44,36,29,22,16,12,9,6,0,0],
-    [0,6,7,8,13,19,24,38,53,62,73,85,85,89,87,79,67,48,45,32,22,16,10,7,0,0],
-    [0,0,8,12,19,25,34,47,70,80,102,115,129,128,127,109,87,73,52,40,27,17,13,9,0,0],
-    [0,0,9,12,19,31,44,59,74,124,131,170,192,194,175,145,126,85,69,50,31,22,15,10,8,0],
-    [0,7,11,14,26,32,48,76,106,136,189,232,270,282,248,212,145,118,82,57,42,30,19,11,7,6],
-    [5,9,10,18,25,39,55,85,123,174,223,336,376,397,369,253,183,131,90,67,43,27,19,13,8,5],
-    [0,8,12,19,23,38,62,88,122,185,270,382,45,9,345,299,209,144,93,62,42,27,17,12,7,0],
-    [0,8,14,17,27,41,63,93,130,193,288,395,10,0,311,324,212,146,101,68,45,31,21,13,8,6],
-    [0,9,13,17,29,41,60,89,132,183,247,366,347,301,409,269,186,137,95,70,44,32,20,14,9,6],
-    [0,7,10,16,25,38,59,77,108,149,205,260,306,322,278,230,163,120,86,58,41,29,18,12,7,5],
-    [0,7,10,16,23,30,43,66,86,120,155,191,204,229,201,153,141,88,73,49,36,25,14,11,6,0],
-    [0,0,8,11,19,28,35,50,78,91,120,142,139,152,138,132,92,80,53,39,31,21,15,8,6,0],
-    [0,0,7,10,13,22,29,44,51,70,81,91,104,103,97,90,68,53,49,29,21,16,11,9,6,0],
-    [0,0,6,9,11,15,26,29,36,46,58,61,70,72,69,61,52,43,28,27,17,11,9,6,0,0],
-    [0,0,5,6,9,14,15,23,27,35,38,42,45,50,45,43,35,29,26,18,15,9,7,5,0,0],
-    [0,0,0,0,7,8,12,14,20,24,24,29,32,32,31,28,26,21,17,15,9,7,6,0,0,0],
-    [0,0,0,0,0,6,8,11,14,16,17,20,20,23,21,19,20,14,10,10,7,0,0,0,0,0],
-    [0,0,0,0,0,0,0,7,8,10,11,13,13,14,13,11,12,8,7,6,5,0,0,0,0,0],
-    [0,0,0,0,0,0,0,5,5,6,7,10,8,9,8,6,7,6,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,5,5,5,6,7,6,5,0,0,0,0,0,0,0,0,0]
+  // (rows = cell x from lo, columns = cell z from lo). cur: 1.21 (Bedrock Ranked). old: 1.16 ranked.
+  cur:{sp:34,w:26,lo:-13,mass:[
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,6,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,6,7,6,7,6,8,8,8,5,5,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,6,7,10,10,10,11,12,13,12,9,8,8,5,0,0,0,0,0,0],
+    [0,0,0,0,0,7,8,10,12,14,17,17,17,18,18,16,15,13,11,9,6,0,0,0,0,0],
+    [0,0,0,0,8,8,13,15,17,21,25,25,26,28,28,25,21,20,15,11,8,8,0,0,0,0],
+    [0,0,0,6,7,12,14,20,25,28,35,37,40,43,39,35,33,26,18,15,13,9,7,0,0,0],
+    [0,0,0,7,11,15,23,25,37,44,51,60,58,61,58,51,50,35,29,26,16,12,8,6,0,0],
+    [0,5,7,9,12,20,25,39,50,63,75,87,84,88,85,80,64,48,42,29,23,16,11,7,0,0],
+    [0,0,8,13,17,24,35,48,70,77,104,121,130,133,125,108,89,71,53,41,26,20,12,8,6,0],
+    [0,5,8,13,19,31,44,63,76,126,133,173,193,186,178,146,130,86,66,48,33,22,16,10,6,0],
+    [0,7,10,15,24,33,50,74,107,136,195,234,277,282,243,212,145,114,80,57,38,27,18,11,7,5],
+    [5,8,12,18,26,41,58,85,124,169,230,344,383,392,365,259,186,132,96,66,43,28,18,13,8,5],
+    [0,7,12,18,26,38,61,85,123,181,280,374,38,11,346,299,207,143,93,64,46,29,18,12,8,5],
+    [6,8,12,17,27,42,64,95,135,197,289,391,11,0,322,311,203,150,100,69,46,30,20,13,9,5],
+    [0,8,11,18,27,39,59,88,126,181,246,377,346,311,403,268,188,140,91,66,44,31,23,14,9,6],
+    [5,7,10,16,25,39,58,80,107,147,202,258,302,318,272,225,159,119,89,58,37,28,19,12,9,6],
+    [0,7,10,16,21,30,43,66,86,126,156,188,204,225,194,153,136,93,71,50,38,21,14,10,6,0],
+    [0,6,8,11,18,29,37,50,78,87,116,138,135,149,136,128,91,84,52,41,30,21,14,9,6,0],
+    [0,5,7,10,16,22,30,42,51,69,81,92,101,98,96,87,72,53,49,32,23,15,11,8,5,0],
+    [0,0,0,8,13,17,25,28,36,51,57,63,68,72,68,60,51,41,29,27,17,13,9,6,0,0],
+    [0,0,0,7,9,14,15,22,26,34,38,46,44,48,44,39,37,29,23,17,15,9,7,5,0,0],
+    [0,0,0,0,8,9,13,14,19,26,24,30,31,32,29,28,26,19,17,13,8,9,0,0,0,0],
+    [0,0,0,0,0,8,8,11,14,16,18,19,20,20,19,17,17,13,11,9,7,5,0,0,0,0],
+    [0,0,0,0,0,0,5,8,10,10,11,14,14,14,14,11,12,9,8,6,6,0,0,0,0,0],
+    [0,0,0,0,0,0,0,5,6,7,7,9,8,9,8,7,7,5,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,6,5,5,6,5,0,0,0,0,0,0,0,0,0,0]
   ]},
   old:{sp:27,w:17,lo:-12,mass:[
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -163,7 +163,7 @@ const GRIDS={
     [0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0]
   ]}
 };
-// Options: v116 = the 1.16 village grid (else 1.18.30+), ranked = stronghold kept within 1200 blocks of spawn
+// Options: v116 = the 1.16 village grid (else 1.21), ranked = stronghold kept within 1200 blocks of spawn
 // (always uses the village grid), village = use the village grid and scattered squares (off = anywhere).
 const RANKED_LIMIT=1200;
 const fmod=(a,n)=>((a%n)+n)%n,fdiv=(a,n)=>Math.floor(a/n);
@@ -439,7 +439,7 @@ function syncUI(fromPicker){
   $("spawnWrap").hidden=!st.ranked;
   gridBox.checked=st.village||st.ranked;gridBox.disabled=st.ranked;
   tipsBox.checked=st.tips;
-  $("modeHelp").textContent=(st.v116?"1.16 village grid (27 chunks). ":"1.18.30+ village grid (34 chunks). ")
+  $("modeHelp").textContent=(st.v116?"1.16 village grid (27 chunks). ":"1.21 village grid (34 chunks). ")
     +(st.ranked?"Ranked: the stronghold is kept within 1200 blocks of spawn and the village grid is always used. If spawn is blank it is assumed to be near 0, 0, with 300 blocks of slack."
       :st.village?"Strongholds are expected where Bedrock places them: village grid cells near spawn and scattered zones further out."
       :"Village grid off: a stronghold can be anywhere, so this is plain triangulation like the original app. One throw then gives only a rough, wide guess.");

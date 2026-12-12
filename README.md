@@ -3,7 +3,7 @@
 Finds a Minecraft **Bedrock** stronghold from eye of ender throws. A floating window reads the coordinates you
 copy in game, so you never leave Minecraft. One throw already gives a ranked guess, and more throws sharpen it.
 
-<!-- Showcase video link goes here -->
+<!-- Showcase video link goes here --> https://youtu.be/loZmo5FT3Pc
 
 ## Screenshots
 
@@ -37,13 +37,13 @@ copy in game, so you never leave Minecraft. One throw already gives a ranked gue
 
 The logo in the top-left corner manages the window:
 
-- **Tap once**: minimize to the plain logo, instantly.
+- **Tap once**: minimize to the plain logo.
 - **Tap three times quickly** (the minimized icon counts the same taps): close the floating window.
 - **Hold**: open the app screen.
 - **Drag** the logo, or empty header space: move the window.
 
-Header chips (tap to toggle): **1.18+ / 1.16**, **Normal / Ranked**, **Random / Village**. Ranked always uses the
-village grid, so that chip is dimmed and locked while Ranked is on.
+Header chips (tap to toggle): **1.21 / 1.16**, **Normal / Ranked**, **Random / Village**. Ranked always uses the
+village grid, so that chip is locked while Ranked is on.
 
 **Eye button** (top right): focus. Tap it, then tap the coordinates of the guess you are walking to. Tap it twice
 quickly to focus the top guess at once. The window shrinks to a bar: [exit] [starter coordinates] [nether
@@ -55,7 +55,7 @@ two buzzes when it was not a coordinate, a repeat of the last one, empty, or blo
 
 ## Settings (in the app)
 
-- **1.18+ / 1.16**: which village grid is used.
+- **1.21 / 1.16**: which village grid is used.
 - **Ranked**: the stronghold is kept within 1200 blocks of spawn (optional spawn field; blank means near 0, 0 with
   300 blocks of slack). Turns the village grid on.
 - **Village grid**: on by default. Off (Random) means a stronghold can be anywhere, which is plain triangulation like
@@ -86,14 +86,14 @@ two buzzes when it was not a coordinate, a repeat of the last one, empty, or blo
    tightens the guess. With one throw you get a direction and a ranked list of places along it.
 5. **Options.** *Ranked* keeps the stronghold within 1200 blocks of spawn. If nothing lines up inside the limit, the
    limit is ignored and a note says so. *Random* turns the village grid off: a stronghold can be anywhere, so the
-   app snaps the crossing of two or more throws to the nearest chunk.
+   app snaps the crossing of two or more throws to the nearest chunk border.
 
 ### Village grid numbers
 
 | Version | Cell size | Villages can start in | No-village gap | Credit |
 |---|---|---|---|---|
-| 1.16 | 27 chunks (432 blocks) | first 17 chunks (272 blocks) | 160 blocks | Ma Ehy's MCPE Stronghold Calculator |
-| 1.18.30+ | 34 chunks (544 blocks) | first 25 chunks (400 blocks) | 144 blocks | BowlerGuy's village grid explanation |
+| 1.16 | 27 chunks (432 blocks) | first 17 chunks (272 blocks) | 160 blocks | Ma Ehy's MCPE Stronghold Calculator, matches Bedrock Ranked's village grid room |
+| 1.21 | 34 chunks (544 blocks) | first 26 chunks (416 blocks) | 128 blocks | Bedrock Ranked's village grid room |
 
 Bedrock's generation is not officially documented, so these numbers and the placement rule come from the community
 and may be refined.
@@ -107,7 +107,7 @@ and may be refined.
    project from the app's template and copy its plugin version and compileSdk into `build.gradle` and
    `app/build.gradle`.
 
-## Phone settings that matter (HiOS and similar)
+## Phone settings that matter
 
 - Lock the app in the recent apps screen and set its battery use to unrestricted, or the system may kill the floating window.
 - If Paste never captures, the system is probably not giving it focus; see Notes.
@@ -124,10 +124,11 @@ and may be refined.
 
 Made by echrvna with the help of Claude. Built using Code on the Go.
 
-- **Ma Ehy**: the 1.16 village grid mechanics (MCPE Stronghold Calculator)
-- **BowlerGuy**: the 1.18+ village grid mechanics
-- **pf1219**: StroCate, used as a cross-check
-- **Ninjabrain**: Ninjabrain Bot, the original inspiration for this project
+- **Bedrock Ranked**: the 1.21 and 1.16 village grid sizes (village grid room) https://bedrockranked.com
+- **Ma Ehy**: the 1.16 village grid mechanics (MCPE Stronghold Calculator) https://github.com/ma-ehy/MCPE-Stronghold-Calculator
+- **BowlerGuy**: village grid explanation, used as a cross-check https://youtu.be/_jmNzzJLEdY
+- **pf1219**: StroCate, used as a cross-check https://github.com/pf1219/StroCate-MCBE_Stronghold_Calculator
+- **Ninjabrain**: Ninjabrain Bot, the original inspiration for this project https://github.com/Ninjabrain1/Ninjabrain-Bot
 
 ## Layout
 

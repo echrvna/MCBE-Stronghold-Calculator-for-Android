@@ -54,7 +54,7 @@ final class Slots {
 
     // ---- settings: calculator options, floating window look and position ----
 
-    static final String KEY_V116 = "v116";        // true: 1.16 village grid, false: 1.18.30+ grid
+    static final String KEY_V116 = "v116";        // true: 1.16 village grid, false: 1.21 grid
     static final String KEY_RANKED = "ranked";    // true: stronghold within 1200 blocks of spawn, village grid forced on
     static final String KEY_GRID = "grid";        // village on/off; false: strongholds can be anywhere
     static final String KEY_SPAWN = "spawn";      // optional "x z" of the world spawn
@@ -66,7 +66,7 @@ final class Slots {
     static final String KEY_ICON = "iconsize";    // minimized icon, percent
     static final String KEY_BG = "bgcolor";       // 0xRRGGBB
     static final String KEY_ACCENT = "accent";    // 0xRRGGBB
-    static final String KEY_MODE = "mode";        // old single setting (0 = 1.18+, 1 = 1.16 ranked), only read to migrate
+    static final String KEY_MODE = "mode";        // old single setting (0 = 1.21, 1 = 1.16 ranked), only read to migrate
     static final String KEY_POSX = "posx";
     static final String KEY_POSY = "posy";
     static final int OPACITY_MIN = 0, OPACITY_MAX = 100, OPACITY_DEFAULT = 60;

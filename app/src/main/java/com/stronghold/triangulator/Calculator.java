@@ -54,7 +54,7 @@ public final class Calculator {
 
     /**
      * What the calculation assumes about the world.
-     *  v116:    the 1.16 village grid (27 chunks), otherwise the 1.18.30+ grid (34 chunks).
+     *  v116:    the 1.16 village grid (27 chunks), otherwise the 1.21 grid (34 chunks).
      *  ranked:  ranked seeds keep the stronghold within RANKED_LIMIT blocks of spawn. Always uses the village grid.
      *  village: use the village grid and scattered squares. Off means a stronghold can be anywhere.
      *  spawn:   optional "x z" of the world spawn for ranked. Blank means near 0, 0.

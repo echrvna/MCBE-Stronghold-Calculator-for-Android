@@ -284,6 +284,11 @@ public class BubbleService extends Service {
         return Math.max(0.1f, base * (0.1f + 0.9f * opacity));
     }
 
+    /** Text on buttons and chips: fades with the window opacity but keeps 10 percent, like the outlines. */
+    private int ctl(int color) {
+        return withAlpha(color, Math.max(0.1f, opacity));
+    }
+
     /** Real size of the screen right now (follows rotation; Minecraft is usually landscape). */
     @SuppressWarnings("deprecation")
     private DisplayMetrics screen() {
@@ -417,7 +422,7 @@ public class BubbleService extends Service {
     }
 
     private TextView button(String t, boolean filled) {
-        TextView v = label(t, 12, filled ? solidText() : text, true);
+        TextView v = label(t, 12, ctl(filled ? solidText() : text), true);
         v.setGravity(Gravity.CENTER);
         v.setPadding(dp(8), dp(8), dp(8), dp(8));
         GradientDrawable b = new GradientDrawable();
@@ -447,7 +452,7 @@ public class BubbleService extends Service {
         b.setCornerRadius(dp(10));
         b.setColor(fill(text, 0.10f));
         v.setBackground(b);
-        v.setTextColor(active ? accent : text);
+        v.setTextColor(ctl(active ? accent : text));
         v.setTypeface(active ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT);
         v.setAlpha(dim ? 0.55f : 1f);
     }
@@ -1122,7 +1127,7 @@ public class BubbleService extends Service {
         boolean v116 = Slots.v116(this), ranked = Slots.ranked(this);
         boolean village = Slots.grid(this) || ranked;
 
-        styleOption(versionChip, v116 ? "1.16" : "1.18+", false, false);
+        styleOption(versionChip, v116 ? "1.16" : "1.21", false, false);
         styleOption(rankedChip, ranked ? "Ranked" : "Normal", ranked, false);
         styleOption(villageChip, village ? "Village" : "Random", village, ranked);
 
@@ -1132,11 +1137,11 @@ public class BubbleService extends Service {
             cb.setCornerRadius(dp(7));
             if (filled) {
                 cb.setColor(solidAccent());
-                chips[i].setTextColor(solidText());
+                chips[i].setTextColor(ctl(solidText()));
             } else {
                 cb.setColor(fill(text, 0.06f));
                 cb.setStroke(Math.max(1, dp(1)), withAlpha(text, outline(0.25f)));
-                chips[i].setTextColor(muted);
+                chips[i].setTextColor(ctl(muted));
             }
             chips[i].setBackground(cb);
         }
