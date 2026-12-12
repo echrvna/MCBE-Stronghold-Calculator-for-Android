@@ -92,8 +92,8 @@ two buzzes when it was not a coordinate, a repeat of the last one, empty, or blo
 
 | Version | Cell size | Villages can start in | No-village gap | Credit |
 |---|---|---|---|---|
-| 1.16 | 27 chunks (432 blocks) | first 17 chunks (272 blocks) | 160 blocks | Ma Ehy's MCPE Stronghold Calculator, matches Bedrock Ranked's village grid room |
-| 1.21 | 34 chunks (544 blocks) | first 26 chunks (416 blocks) | 128 blocks | Bedrock Ranked's village grid room |
+| 1.16 | 27 chunks (432 blocks) | first 17 chunks (272 blocks) | 160 blocks | Ma Ehy's MCPE Stronghold Calculator, matches Bedrock Ranked's village grid tutorial |
+| 1.21 | 34 chunks (544 blocks) | first 26 chunks (416 blocks) | 128 blocks | Bedrock Ranked's village grid tutorial |
 
 Bedrock's generation is not officially documented, so these numbers and the placement rule come from the community
 and may be refined.
@@ -124,7 +124,7 @@ and may be refined.
 
 Made by echrvna with the help of Claude. Built using Code on the Go.
 
-- **Bedrock Ranked**: the 1.21 and 1.16 village grid sizes (village grid room) https://bedrockranked.com
+- **Bedrock Ranked**: the 1.21 and 1.16 village grid sizes (village grid tutorial) https://bedrockranked.com
 - **Ma Ehy**: the 1.16 village grid mechanics (MCPE Stronghold Calculator) https://github.com/ma-ehy/MCPE-Stronghold-Calculator
 - **BowlerGuy**: village grid explanation, used as a cross-check https://youtu.be/_jmNzzJLEdY
 - **pf1219**: StroCate, used as a cross-check https://github.com/pf1219/StroCate-MCBE_Stronghold_Calculator
